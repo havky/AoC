@@ -1,3 +1,12 @@
+(require 'uiop)
+
+(defun input ()
+  (let ((file (or (first uiop:*command-line-arguments*) #P"/dev/stdin")))
+    (unless (uiop:file-exists-p file)
+      (format t "Error: File \"~A\" does not exist~%" file)
+      (quit))
+    (uiop:read-file-lines file)))
+
 (defun parse-input (&key pre until)
   "Collect lines from stdin and apply optional function to every line."
   (loop for line = (read-line *standard-input* nil :eof)
