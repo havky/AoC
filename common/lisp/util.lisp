@@ -16,7 +16,9 @@
 (defun split-sequence (seq &rest delims)
   "Split a sequence into subsequences seperated by delimiter."
   (loop for start = 0 then (1+ end)
-        for end = (position-if (lambda (item) (find item delims)) seq :start start)
+        for end = (position-if (lambda (item) (member item delims :test #'equal))
+                               seq
+                               :start start)
         for subs = (subseq seq start end)
         unless (zerop (length subs)) collect subs into split
         unless end return split))
