@@ -10,6 +10,11 @@
       (3 (cons x (1- y))))))
 
 (defun walk (grid start)
+  "Simulate the guard's walk.
+   #\#         -> obstacle
+   #\.         -> free
+   any integer -> part of guard's path
+   Returns T if the guard gets stuck in a loop, NIL otherwise"
   (loop for dir = 0 then (mod (+ dir
                                  (loop for i from 0
                                        for (nx . ny) = (next pos (mod (+ dir i) 4))
@@ -31,17 +36,24 @@
                          (ash 1 dir)))))
 
 (defun reset-grid (grid)
-  (grid-stencil1 (lambda (i) (if (integerp i) #\.  i)) grid))
+  (loop with flat-grid = (flat-grid grid)
+        for i from 0 below (array-total-size grid)
+        if (integerp (aref flat-grid i))
+        do (setf (aref flat-grid i) #\.)))
 
 (let* ((grid (make-grid (input)))
        (start (position-grid #\^ grid)))
   (walk grid start)
   (format t "~D~&" (count-if #'integerp (flat-grid grid)))
-  (reset-grid grid)
-  (format t "~D~&" (loop for x from 0 below (array-dimension grid 0)
-                         sum (loop for y from 0 below (array-dimension grid 1)
-                                   unless (char= (aref grid x y) #\#)
-                                   do (setf (aref grid x y) #\#)
-                                   and count (walk grid start)
-                                   and do (reset-grid grid)
-                                   and do (setf (aref grid x y) #\.)))))
+  (format t "~D~&" (loop with flat-grid = (flat-grid grid)
+                         ;; loop over indices which lie on the guard's path
+                         ;; since there is no point in placing obstacles somewhere
+                         ;; the guard won't reach
+                         for i in (loop for i from 0 below (array-total-size grid)
+                                        if (integerp (aref flat-grid i))
+                                        do (setf (aref flat-grid i) #\.)
+                                        and collect i)
+                         do (setf (aref flat-grid i) #\#)    ; place obstacle
+                         count (walk grid start)             ; test for loop
+                         do (reset-grid grid)
+                         do (setf (aref flat-grid i) #\.)))) ; remove obstacle
