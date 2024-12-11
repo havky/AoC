@@ -1,6 +1,6 @@
 (load (merge-pathnames "../../../common/lisp/util.lisp" *load-truename*))
 
-(defun disc (input)
+(defun disk (input)
   "Convert raw input into a format that's easier to work with.
    Returns list of blocks of form (label id position size)."
   (loop for digit across input
@@ -9,14 +9,14 @@
         collect (list (if (evenp i) :used :free) (floor i 2) pos size)
         sum size into pos))
 
-(defun checksum (disc)
-  (loop for (label id pos size) in disc
+(defun checksum (disk)
+  (loop for (label id pos size) in disk
         if (eql label :used)
         sum (* id (loop for i from pos below (+ pos size) sum i))))
 
-(defun move-blocks (disc &key defragment)
-  (loop with rev = (reverse (remove :free disc :key #'first))
-        for part on disc
+(defun move-blocks (disk &key defragment)
+  (loop with rev = (reverse (remove :free disk :key #'first))
+        for part on disk
         for (label id pos size) = (first part)
         ;; if defragment is NIL, exit early when there are no more used blocks to the right
         while (or defragment (< pos (third (first rev))))
@@ -45,8 +45,8 @@
                      ;; (partial) block moved -> set size left/remove from queue
                      (when (<= (decf (car (last to-move)) size) 0)
                        (pop rev))))))
-        finally (return disc)))
+        finally (return disk)))
 
 (let* ((input (first (input))))
-  (format t "~D~&" (checksum (move-blocks (disc input) :defragment nil)))
-  (format t "~D~&" (checksum (move-blocks (disc input) :defragment t))))
+  (format t "~D~&" (checksum (move-blocks (disk input) :defragment nil)))
+  (format t "~D~&" (checksum (move-blocks (disk input) :defragment t))))
