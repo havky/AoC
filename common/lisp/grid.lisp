@@ -30,8 +30,8 @@
         if line-break collect #\Newline
         collect (aref flat-grid index)))
 
-(defun grid-neighbors-indices (grid x y &key diagonals-p)
-  (loop for (dx dy) in (if diagonals-p
+(defun grid-neighbors-indices (grid x y &key diagonalsp)
+  (loop for (dx dy) in (if diagonalsp
                          '((-1 -1) (-1 0) (-1 1) (0 -1) (0 1) (1 -1) (1 0) (1 1))
                          '((-1 0) (0 -1) (0 1) (1 0)))
         for nx = (+ x dx)
@@ -39,21 +39,21 @@
         if (array-in-bounds-p grid nx ny)
         collect (list nx ny)))
 
-(defun grid-neighbors (grid x y &key diagonals-p)
+(defun grid-neighbors (grid x y &key diagonalsp)
   (mapcar (lambda (neighbor-indices)
             (apply #'aref grid neighbor-indices))
-          (grid-neighbors-indices grid x y :diagonals-p diagonals-p)))
+          (grid-neighbors-indices grid x y :diagonalsp diagonalsp)))
 
 (defun grid-stencil9 (kernel grid &key target-grid)
   (grid-stencil (lambda (grid x y)
-                  (grid-neighbors grid x y :diagonals-p t))
+                  (grid-neighbors grid x y :diagonalsp t))
                 kernel
                 grid
                 :target-grid target-grid))
 
 (defun grid-stencil5 (kernel grid &key target-grid)
   (grid-stencil (lambda (grid x y)
-                  (grid-neighbors grid x y :diagonals-p nil))
+                  (grid-neighbors grid x y :diagonalsp nil))
                 kernel
                 grid
                 :target-grid target-grid))
