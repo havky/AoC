@@ -41,3 +41,7 @@
 (defmacro curry (function &rest fixed-args)
   `(lambda (&rest args)
      ,(append `(apply ,function) fixed-args `(args))))
+
+(defun mapcar2 (function list-of-lists)
+  "Like MAPCAR but takes a list of lists instead."
+  (mapcar (lambda (l) (mapcar function l)) list-of-lists))
