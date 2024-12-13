@@ -1,0 +1,43 @@
+det takes azero, aone, bzero, bone
+give back azero of bone without aone of bzero
+
+intp takes num
+let numstr be num with ""
+cut numstr with "."
+give back numstr with 0 is 1
+
+solve takes azero, aone, bzero, bone, czero, cone
+let dzero be det taking azero, aone, bzero, bone
+let done be det taking czero, cone, bzero, bone
+let dtwo be det taking azero, aone, czero, cone
+let xzero be done over dzero
+let xone be dtwo over dzero
+let intzero be intp with xzero
+if xzero >= 0 and xone >= 0 and intp taking xzero and intp taking xone
+give back 3 times xzero with xone
+else give back nothing
+
+let totalzero be nothing
+let totalone be nothing
+
+while true
+listen to azero
+if it is nothing break
+cast it with 10
+listen to aone
+cast it with 10
+listen to bzero
+cast it with 10
+listen to bone
+cast it with 10
+listen to czero
+cast it with 10
+listen to cone
+cast it with 10
+totalzero is with solve taking azero, aone, bzero, bone, czero, cone
+czero is with 10000000000000
+cone is with 10000000000000
+totalone is with solve taking azero, aone, bzero, bone, czero, cone
+
+shout totalzero
+shout totalone
