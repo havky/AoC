@@ -72,3 +72,10 @@
          for ,(second indices) = 0 then (+ ,(second indices) (if (zerop ,(third indices)) 1 0))
          until (= ,(second indices) (array-dimension ,(first indices) 0))
          ,@body))
+
+(defun grid-fill (grid element positions)
+  (loop for (x y) in positions
+        do (setf (aref grid x y)
+                 (etypecase element
+                   (function (funcall element x y))
+                   (t element)))))
