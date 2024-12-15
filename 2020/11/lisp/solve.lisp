@@ -6,10 +6,7 @@
     (cond
       ((and (char= self #\L) (zerop occ)) #\#)
       ((and (char= self #\#) (>= occ required)) #\L)
-      (t self)
-      )
-    )
-  )
+      (t self))))
 
 (defun simulate1 (grid)
   (loop for new = (make-array (array-dimensions grid))
@@ -19,8 +16,7 @@
                                       )
                                     old
                                     :target-grid new))
-        finally (return new))
-  )
+        finally (return new)))
 
 (defun in-sight (grid x y)
   (loop for (dx . dy) in '((0 . 1) (0 . -1) (1 . 0) (-1 . 0)
@@ -30,28 +26,23 @@
                       while (ignore-errors (char= (aref grid nx ny) #\.))
                       finally
                         (return (ignore-errors (aref grid nx ny))))
-        if n collect n)
-  )
+        if n collect n))
 
 (defun simulate2 (grid)
   (loop for new = (make-array (array-dimensions grid))
         and old = grid then new
         until (zerop (grid-stencil #'in-sight
                                    (lambda (self &rest neighbors)
-                                     (update 5 self neighbors)
-                                     )
+                                     (update 5 self neighbors))
                                    old
                                    :target-grid new))
-        finally (return new))
-  )
+        finally (return new)))
 
 (defun count-occupied (grid)
   (loop for x from 0 below (array-dimension grid 0)
         sum (loop for y from 0 below (array-dimension grid 1)
-                  count (char= (aref grid x y) #\#)))
-  )
+                  count (char= (aref grid x y) #\#))))
 
 (let ((grid (make-grid (parse-input))))
   (format t "~D~&" (count-occupied (simulate1 grid)))
-  (format t "~D~&" (count-occupied (simulate2 grid)))
-  )
+  (format t "~D~&" (count-occupied (simulate2 grid))))

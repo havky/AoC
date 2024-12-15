@@ -110,9 +110,9 @@
     (format t "Solution only valid for quadratic patterns!~%"))
   (when (evenp (array-dimension pattern 0))
     (format t "Solution only valid for odd dimensions!~%"))
-  (setf (aref pattern (car start) (cdr start)) #\.)
+  (setf (apply #'aref pattern start) #\.)
   (grid-stencil1 #'identity pattern :target-grid center)
-  (setf (aref center (car start) (cdr start)) 0)
+  (setf (apply #'aref center start) 0)
   (walk center)
 
   (format t "~D~&" (count-simple center 64))

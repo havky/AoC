@@ -8,7 +8,7 @@
   (loop for x from 0 below (array-dimension grid 0)
         for y = (loop for y from 0 below (array-dimension grid 1)
                       if (equal item (aref grid x y)) return y)
-        if y return (cons x y)))
+        if y return (list x y)))
 
 (defun grid-stencil (selector kernel grid &key target-grid)
   (loop for x from 0 below (array-dimension grid 0)
@@ -18,6 +18,26 @@
                                           (apply kernel
                                                  (aref grid x y)
                                                  (funcall selector grid x y))))))))
+
+(defun grid-stencil9 (kernel grid &key target-grid)
+  (grid-stencil (lambda (grid x y)
+                  (grid-neighbors grid x y :diagonalsp t))
+                kernel
+                grid
+                :target-grid target-grid))
+
+(defun grid-stencil5 (kernel grid &key target-grid)
+  (grid-stencil (lambda (grid x y)
+                  (grid-neighbors grid x y :diagonalsp nil))
+                kernel
+                grid
+                :target-grid target-grid))
+
+(defun grid-stencil1 (kernel grid &key target-grid)
+  (grid-stencil (lambda (g x y) (declare (ignore g x y)) '())
+                kernel
+                grid
+                :target-grid target-grid))
 
 (defun flat-grid (grid)
   (make-array (array-total-size grid) :displaced-to grid))
@@ -43,26 +63,6 @@
   (mapcar (lambda (neighbor-indices)
             (apply #'aref grid neighbor-indices))
           (grid-neighbors-indices grid x y :diagonalsp diagonalsp)))
-
-(defun grid-stencil9 (kernel grid &key target-grid)
-  (grid-stencil (lambda (grid x y)
-                  (grid-neighbors grid x y :diagonalsp t))
-                kernel
-                grid
-                :target-grid target-grid))
-
-(defun grid-stencil5 (kernel grid &key target-grid)
-  (grid-stencil (lambda (grid x y)
-                  (grid-neighbors grid x y :diagonalsp nil))
-                kernel
-                grid
-                :target-grid target-grid))
-
-(defun grid-stencil1 (kernel grid &key target-grid)
-  (grid-stencil (lambda (g x y) (declare (ignore g x y)) '())
-                kernel
-                grid
-                :target-grid target-grid))
 
 (defmacro loop-grid (indices &body body)
   `(loop for ,(third indices) = 0 then (if (< (1+ ,(third indices))
