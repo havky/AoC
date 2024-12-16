@@ -42,6 +42,41 @@
   `(lambda (&rest args)
      ,(append `(apply ,function) fixed-args `(args))))
 
-(defun mapcar2 (function list-of-lists)
-  "Like MAPCAR but takes a list of lists instead."
-  (mapcar (lambda (l) (mapcar function l)) list-of-lists))
+(defun mapcar2 (function sequences)
+  "Apply FUNCTION to all elements in a list of sequences.
+   Return list of modified sequences as lists."
+  (mapcar (lambda (l) (map 'list function l)) sequences))
+
+(defun mapcanr (function sequences)
+  "Apply FUNCTION to all elements in a list of sequences.
+   Return list of all FUNCTION return values."
+  (mapcan (lambda (l) (map 'list function l)) sequences))
+
+(defun mapcan2 (function lists)
+  "Apply FUNCTION to all elements in a list of lists.
+   Return NCONC of FUNCTION return values."
+  (mapcan (lambda (l) (mapcan function l)) lists))
+
+(defmacro push-sorted (item place predicate &key (key #'identity))
+  "Like PUSH but insert ITEM at before the first element that satisfies PREDICATE."
+  (unless (eql (type-of place) 'symbol)
+    (error "PLACE needs to be a variable."))
+  (let ((tmp-item (gensym))
+        (tmp-key (gensym))
+        (tmp-pred (gensym))
+        (iter (gensym)))
+    `(let ((,tmp-item ,item)
+           (,tmp-pred ,predicate)
+           (,tmp-key ,key))
+       (if (or (endp ,place)
+               (funcall ,predicate
+                        (funcall ,tmp-key ,tmp-item)
+                        (funcall ,tmp-key (first ,place))))
+           (push ,tmp-item ,place)
+           (loop for ,iter on ,place
+                 if (or (endp (cdr ,iter))
+                        (funcall ,tmp-pred
+                                 (funcall ,tmp-key ,tmp-item)
+                                 (funcall ,tmp-key (first (cdr ,iter)))))
+                 do (push ,tmp-item (cdr ,iter))
+                 and do (return ,place))))))

@@ -3,12 +3,25 @@
   (make-array (list (length initial-contents) (length (car initial-contents)))
               :initial-contents initial-contents))
 
+(defmacro loop-grid (indices &body body)
+  `(loop for ,(third indices) = 0 then (if (< (1+ ,(third indices))
+                                              (array-dimension ,(first indices) 1))
+                                           (1+ ,(third indices))
+                                           0)
+         for ,(second indices) = 0 then (+ ,(second indices) (if (zerop ,(third indices)) 1 0))
+         until (= ,(second indices) (array-dimension ,(first indices) 0))
+         ,@body))
+
 (defun position-grid (item grid)
   "Pair of indices of item in grid."
   (loop for x from 0 below (array-dimension grid 0)
         for y = (loop for y from 0 below (array-dimension grid 1)
                       if (equal item (aref grid x y)) return y)
         if y return (list x y)))
+
+(defun count-grid (item grid &key (test #'equal) (key #'identity))
+  (loop-grid (grid x y)
+    count (funcall test item (funcall key (aref grid x y)))))
 
 (defun grid-stencil (selector kernel grid &key target-grid)
   (loop for x from 0 below (array-dimension grid 0)
@@ -63,15 +76,6 @@
   (mapcar (lambda (neighbor-indices)
             (apply #'aref grid neighbor-indices))
           (grid-neighbors-indices grid x y :diagonalsp diagonalsp)))
-
-(defmacro loop-grid (indices &body body)
-  `(loop for ,(third indices) = 0 then (if (< (1+ ,(third indices))
-                                              (array-dimension ,(first indices) 1))
-                                           (1+ ,(third indices))
-                                           0)
-         for ,(second indices) = 0 then (+ ,(second indices) (if (zerop ,(third indices)) 1 0))
-         until (= ,(second indices) (array-dimension ,(first indices) 0))
-         ,@body))
 
 (defun grid-fill (grid element positions)
   (loop for (x y) in positions
