@@ -33,7 +33,8 @@
         for sorted-column = (sort column #'<)
         thereis (loop for part on sorted-column
                       while (>= (length part) 30)
-                      thereis (loop for p in part
+                      thereis (loop repeat 30
+                                    for p in part
                                     for i from (first part)
                                     always (= i p)))))
 

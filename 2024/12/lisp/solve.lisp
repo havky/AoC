@@ -22,9 +22,7 @@
                                      neighbors)
         for d-neighbors = (intersection
                             (reduce (rcurry #'set-exclusive-or :test #'equal)
-                                    (mapcar (curry #'apply
-                                                   #'same-crop-neighbors
-                                                   grid)
+                                    (mapcar (curry #'apply #'same-crop-neighbors grid)
                                             v-neighbors)
                                     :initial-value '())
                             (remove-if-not (compose #'second (curry #'apply #'aref grid))
@@ -33,8 +31,7 @@
         do (setf frontier (union u-neighbors frontier :test #'equal))
         do (setf (second (aref grid x y)) t)
         count t into area
-        sum (- 4 (* 2 (length v-neighbors)))
-        into perimeter
+        sum (- 4 (* 2 (length v-neighbors))) into perimeter
         sum (ecase (length v-neighbors)
               (4 -4)
               (3 (* 2 (- (length d-neighbors) 2)))
