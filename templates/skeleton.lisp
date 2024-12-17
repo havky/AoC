@@ -1,6 +1,5 @@
 (load (merge-pathnames "../../../common/lisp/util.lisp" *load-truename*))
 
-(let ((input (parse-input)))
+(let ((input (input)))
   (format t "~D~&" input)
-  (format t "~D~&" nil)
-  )
+  (format t "~D~&" nil))
