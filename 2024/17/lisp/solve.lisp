@@ -37,7 +37,7 @@
 (let* ((input (input))
        (registers (mapcar (rcurry #'parse-integer :start 12) (subseq input 0 3)))
        (program (map 'vector #'parse-integer (rest (split-sequence (fifth input) #\, #\Space)))))
-  (format t "~{~A~^,~}~&" (run registers program))
+  (format t "~{~D~^,~}~&" (run registers program))
   (format t "~D~&" (self-output (cons (expt 8 (1- (length program))) (rest registers))
                                 program
                                 (1- (length program)))))
