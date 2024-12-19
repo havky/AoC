@@ -12,6 +12,20 @@
          until (= ,(second indices) (array-dimension ,(first indices) 0))
          ,@body))
 
+(defun grid-neighbors-indices (grid x y &key diagonalsp)
+  (loop for (dx dy) in (if diagonalsp
+                         '((-1 -1) (-1 0) (-1 1) (0 -1) (0 1) (1 -1) (1 0) (1 1))
+                         '((-1 0) (0 -1) (0 1) (1 0)))
+        for nx = (+ x dx)
+        for ny = (+ y dy)
+        if (array-in-bounds-p grid nx ny)
+        collect (list nx ny)))
+
+(defun grid-neighbors (grid x y &key diagonalsp)
+  (mapcar (lambda (neighbor-indices)
+            (apply #'aref grid neighbor-indices))
+          (grid-neighbors-indices grid x y :diagonalsp diagonalsp)))
+
 (defun position-grid (item grid)
   "Pair of indices of item in grid."
   (loop for x from 0 below (array-dimension grid 0)
@@ -62,20 +76,6 @@
                                        (= 0 (mod index (array-dimension grid 1))))
         if line-break collect #\Newline
         collect (aref flat-grid index)))
-
-(defun grid-neighbors-indices (grid x y &key diagonalsp)
-  (loop for (dx dy) in (if diagonalsp
-                         '((-1 -1) (-1 0) (-1 1) (0 -1) (0 1) (1 -1) (1 0) (1 1))
-                         '((-1 0) (0 -1) (0 1) (1 0)))
-        for nx = (+ x dx)
-        for ny = (+ y dy)
-        if (array-in-bounds-p grid nx ny)
-        collect (list nx ny)))
-
-(defun grid-neighbors (grid x y &key diagonalsp)
-  (mapcar (lambda (neighbor-indices)
-            (apply #'aref grid neighbor-indices))
-          (grid-neighbors-indices grid x y :diagonalsp diagonalsp)))
 
 (defun grid-fill (grid element positions)
   (loop for (x y) in positions
