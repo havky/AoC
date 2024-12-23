@@ -57,6 +57,19 @@
    Return NCONC of FUNCTION return values."
   (mapcan (lambda (l) (mapcan function l)) lists))
 
+(defmacro defmemo (name (&rest lambda-list) &body body)
+  "Define a function with memoization at top level."
+  (let ((memo (gensym))
+        (arguments (mapcar (lambda (l)
+                             (if (listp l) (first l) l))
+                           (set-difference lambda-list '(&optional &rest &key)))))
+    `(progn
+       (defvar ,memo (make-hash-table :test #'equal))
+       (defun ,name ,lambda-list
+         (or (gethash (list ,@arguments) ,memo)
+             (setf (gethash (list ,@ arguments) ,memo)
+                   (progn ,@body)))))))
+
 (defmacro push-sorted (item place predicate &key (key #'identity))
   "Like PUSH but insert ITEM at before the first element that satisfies PREDICATE."
   (unless (eql (type-of place) 'symbol)
