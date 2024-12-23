@@ -1,0 +1,11 @@
+(load (merge-pathnames "../../../common/lisp/util.lisp" *load-truename*))
+(load (merge-pathnames "../../../common/lisp/graph.lisp" *load-truename*))
+
+(let* ((input (mapcar (lambda (line) (split-sequence line #\-)) (input)))
+       (network (graph:create-graph :edges input)))
+  (format t "~D~&" (loop for triangle in (graph:triangles network)
+                         count (member #\t (mapcar (lambda (s)
+                                                     (elt s 0))
+                                                   (graph:vertex-label network triangle)))))
+  (format t "~{~A~^,~}~&" (sort (graph:vertex-label network (graph:maximum-clique network))
+                                #'string<)))
