@@ -1,0 +1,16 @@
+(load (merge-pathnames "../../../common/lisp/util.lisp" *load-truename*))
+
+(let* ((input (loop for line in (parse-input)
+                    collect (* (ecase (char line 0)
+                                 (#\R 1)
+                                 (#\L -1))
+                               (parse-integer (subseq line 1))))))
+  (format t "~D~&" (loop for rotation in (nconc input '(0))
+                         and acc = 50 then (mod (+ acc rotation) 100)
+                         count (zerop acc)))
+  (setf input (loop for rotation in input
+                    nconc (loop repeat (abs rotation)
+                                collect (signum rotation))))
+  (format t "~D~&" (loop for rotation in (nconc input '(0))
+                         and acc = 50 then (mod (+ acc rotation) 100)
+                         count (zerop acc))))
